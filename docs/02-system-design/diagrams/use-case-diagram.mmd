@@ -1,0 +1,54 @@
+flowchart LR
+    Guest((Guest))
+    Admin((Administrator))
+    Donor((Donor))
+    BBC((Blood Bank Center))
+
+    subgraph System["Blood Donation Management System"]
+        UC1[View blood bank centers]
+        UC2[Search centers by city]
+        UC3[Register donor]
+        UC4[Login]
+        UC5[Manage cities]
+        UC6[Manage blood bank centers]
+        UC7[Manage donation types]
+        UC8[View and search donors]
+        UC9[Manage own profile]
+        UC10[View donation types]
+        UC11[Book donation appointment]
+        UC12[Check donation eligibility]
+        UC13[View own reservation history]
+        UC14[Cancel pending reservation]
+        UC15[View daily donor schedule]
+        UC16[Search reservation number]
+        UC17[Confirm donation completion]
+        UC18[Upload completion certificate]
+        UC19[Download own certificate]
+    end
+
+    Guest --> UC1
+    Guest --> UC2
+    Guest --> UC3
+    Guest --> UC4
+
+    Admin --> UC4
+    Admin --> UC5
+    Admin --> UC6
+    Admin --> UC7
+    Admin --> UC8
+
+    Donor --> UC4
+    Donor --> UC9
+    Donor --> UC10
+    Donor --> UC11
+    Donor --> UC13
+    Donor --> UC14
+    Donor --> UC19
+
+    BBC --> UC4
+    BBC --> UC15
+    BBC --> UC16
+    BBC --> UC17
+    BBC --> UC18
+
+    UC11 -.->|includes| UC12

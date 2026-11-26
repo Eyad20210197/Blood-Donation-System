@@ -1,0 +1,36 @@
+sequenceDiagram
+    actor Donor
+    participant View as Blade Booking View
+    participant Controller as ReservationController
+    participant Service as ReservationService
+    participant Eligibility as EligibilityService
+    participant Model as Eloquent Reservation
+    participant DB as MySQL
+
+    Donor->>View: Submit center, type, date
+    View->>Controller: POST booking request
+    Controller->>Controller: Validate request
+    Controller->>Service: createReservation(donor, data)
+    Service->>DB: Begin transaction
+    Service->>Eligibility: checkEligibility(...)
+    Eligibility->>DB: Find latest completed reservation for type
+    DB-->>Eligibility: Previous completion data
+    Eligibility->>DB: Read donation type minimum gap
+    DB-->>Eligibility: Gap in days
+    Eligibility-->>Service: Eligibility result
+
+    alt Not eligible or invalid date
+        Service->>DB: Roll back transaction
+        Service-->>Controller: Validation/domain error
+        Controller-->>View: Show error and next eligible date
+        View-->>Donor: Display result
+    else Eligible
+        Service->>Model: Create pending reservation
+        Model->>DB: INSERT reservation
+        DB-->>Model: Created row
+        Model-->>Service: Reservation
+        Service->>DB: Commit transaction
+        Service-->>Controller: Reservation number
+        Controller-->>View: Redirect with confirmation
+        View-->>Donor: Show reservation number
+    end

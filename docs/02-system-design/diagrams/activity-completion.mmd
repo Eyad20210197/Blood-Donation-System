@@ -1,0 +1,18 @@
+flowchart TD
+    A([Start]) --> B[BBC logs in]
+    B --> C["View today's schedule"]
+    C --> D[Search reservation number]
+    D --> E[Load reservation]
+    E --> F{Reservation belongs to this center?}
+    F -->|No| G[Reject access]
+    F -->|Yes| H{Reservation is pending?}
+    H -->|No| I[Reject invalid transition]
+    H -->|Yes| Q{Donor satisfies minimum gap rule?}
+    Q -->|No| R[Disable UI button & reject completion]
+    Q -->|Yes| J[Confirm donation completion]
+    J --> K[Set status completed and completed_at]
+    K --> L[Upload certificate]
+    L --> M[Validate and store file]
+    M --> N[Save certificate metadata]
+    N --> O[Donor can download certificate]
+    O --> Z([End])

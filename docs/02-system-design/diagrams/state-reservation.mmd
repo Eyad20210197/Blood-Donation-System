@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> Pending: Reservation created
+    Pending --> Completed: BBC confirms donation
+    Pending --> Cancelled: Donor cancels
+    Completed --> [*]
+    Cancelled --> [*]

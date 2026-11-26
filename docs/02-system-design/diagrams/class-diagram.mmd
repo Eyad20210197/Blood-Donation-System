@@ -1,0 +1,118 @@
+classDiagram
+    class Role {
+        +id
+        +name
+        +users()
+    }
+
+    class City {
+        +id
+        +name
+        +users()
+        +bloodBankCenters()
+    }
+
+    class User {
+        +id
+        +role_id
+        +city_id
+        +name
+        +email
+        +password
+        +phone
+        +national_id
+        +role()
+        +city()
+        +bloodBankCenter()
+        +reservations()
+        +uploadedCertificates()
+        +hasRole(roleName)
+        +isAdmin()
+        +isDonor()
+        +isBbc()
+    }
+
+    class BloodBankCenter {
+        +id
+        +city_id
+        +user_id
+        +name
+        +address
+        +contact_number
+        +type
+        +city()
+        +user()
+        +reservations()
+    }
+
+    class DonationType {
+        +id
+        +name
+        +minimum_gap_days
+        +medical_precautions
+        +reservations()
+    }
+
+    class Reservation {
+        +id
+        +donor_id
+        +center_id
+        +donation_type_id
+        +reservation_number
+        +scheduled_date
+        +status
+        +completed_at
+        +donor()
+        +center()
+        +donationType()
+        +certificate()
+    }
+
+    class Certificate {
+        +id
+        +reservation_id
+        +uploaded_by
+        +file_path
+        +original_filename
+        +uploaded_at
+        +reservation()
+        +uploader()
+    }
+
+    class DatabaseConnectionManager {
+        -databaseManager
+        +connection(name)
+        +getManager()
+    }
+
+    class EligibilityService {
+        +getNextEligibleDate(donor, donationType)
+        +checkEligibility(donor, donationType, scheduledDate)
+    }
+
+    class ReservationService {
+        -eligibilityService
+        +createReservation(donor, data)
+        +cancelReservation(reservation, donor)
+        +completeReservation(reservation, bbcUser)
+    }
+
+    class CertificateService {
+        +uploadCertificate(reservation, bbcUser, file)
+        +downloadCertificate(certificate, user)
+    }
+
+    Role "1" --> "0..*" User
+    City "1" --> "0..*" User
+    City "1" --> "0..*" BloodBankCenter
+    User "1" --> "0..1" BloodBankCenter : BBC account
+    User "1" --> "0..*" Reservation : donor
+    BloodBankCenter "1" --> "0..*" Reservation
+    DonationType "1" --> "0..*" Reservation
+    Reservation "1" --> "0..1" Certificate
+    User "1" --> "0..*" Certificate : uploader
+    EligibilityService ..> Reservation
+    EligibilityService ..> DonationType
+    ReservationService ..> EligibilityService
+    ReservationService ..> Reservation
+    CertificateService ..> Certificate

@@ -1,0 +1,64 @@
+erDiagram
+    ROLES ||--o{ USERS : assigns
+    CITIES o|--o{ USERS : donor_city
+    CITIES ||--o{ BLOOD_BANK_CENTERS : contains
+    USERS ||--o| BLOOD_BANK_CENTERS : BBC_account
+    USERS ||--o{ RESERVATIONS : donor
+    BLOOD_BANK_CENTERS ||--o{ RESERVATIONS : receives
+    DONATION_TYPES ||--o{ RESERVATIONS : classifies
+    RESERVATIONS ||--o| CERTIFICATES : has
+    USERS ||--o{ CERTIFICATES : uploads
+
+    ROLES {
+        bigint id PK
+        varchar name UK
+        timestamp created_at
+        timestamp updated_at
+    }
+    USERS {
+        bigint id PK
+        bigint role_id FK
+        bigint city_id FK
+        varchar name
+        varchar email UK
+        varchar password
+        varchar phone
+        varchar national_id UK
+    }
+    CITIES {
+        bigint id PK
+        varchar name UK
+    }
+    BLOOD_BANK_CENTERS {
+        bigint id PK
+        bigint city_id FK
+        bigint user_id FK
+        varchar name
+        varchar address
+        varchar contact_number
+        enum type
+    }
+    DONATION_TYPES {
+        bigint id PK
+        varchar name UK
+        int minimum_gap_days
+        text medical_precautions
+    }
+    RESERVATIONS {
+        bigint id PK
+        bigint donor_id FK
+        bigint center_id FK
+        bigint donation_type_id FK
+        varchar reservation_number UK
+        date scheduled_date
+        enum status
+        datetime completed_at
+    }
+    CERTIFICATES {
+        bigint id PK
+        bigint reservation_id FK
+        bigint uploaded_by FK
+        varchar file_path
+        varchar original_filename
+        datetime uploaded_at
+    }

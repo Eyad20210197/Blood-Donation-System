@@ -1,0 +1,18 @@
+flowchart TD
+    A([Start]) --> B[Donor logs in]
+    B --> C[View donation types]
+    C --> D[Select donation type]
+    D --> E[Select blood bank center]
+    E --> F[Select future appointment date]
+    F --> G[Submit booking]
+    G --> H[Validate input and date]
+    H --> I[Check latest completed donation of selected type]
+    I --> J[Read minimum gap]
+    J --> K{Eligible for selected date?}
+    K -->|No| L[Show next eligible date]
+    L --> Z([End])
+    K -->|Yes| M[Create reservation in transaction]
+    M --> N[Generate unique reservation number]
+    N --> O[Save pending reservation]
+    O --> P[Show booking confirmation]
+    P --> Z
