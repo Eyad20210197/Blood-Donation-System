@@ -32,7 +32,7 @@ Use services for reusable business workflows:
 - ReservationService
 - CertificateService
 
-Services should be testable and should not depend on HTTP request objects.
+Services should remain reusable and should not depend on HTTP request objects.
 
 ## 5. Validation
 Use Laravel Form Request classes for non-trivial validation. Validate:
@@ -53,19 +53,3 @@ A role check alone is not enough: BBC users must be restricted to their own cent
 - Use foreign keys and unique indexes as final integrity enforcement.
 - Avoid raw SQL unless there is a clear reason and it is parameterized.
 - Do not delete historical records with cascading foreign keys.
-
-## 8. Testing
-Write feature tests for routes and permissions, and unit tests for business services.
-Important test cases:
-- Donor registration uniqueness.
-- Role access restrictions.
-- BBC cannot access another center's reservation.
-- Donor cannot view another donor's reservation/certificate.
-- Booking with no previous completed donation.
-- Booking before next eligible date is rejected.
-- Booking on next eligible date is accepted.
-- Pending/cancelled reservations do not affect eligibility.
-- Completed reservation updates `completed_at`.
-- Duplicate completion is rejected.
-- Certificate upload requires completed reservation and correct BBC center.
-- Unlimited daily bookings are accepted when all other rules pass.

@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blood Donation System — Interactive Flow Explorer & Study Guide</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #dc2626;
+      --primary-hover: #b91c1c;
+      --primary-soft: rgba(220, 38, 38, 0.16);
+      --primary-fg: #ffffff;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --warn: #f59e0b;
+      --code-bg: #090d16;
+      --code-text: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #dc2626;
+      --primary-hover: #b91c1c;
+      --primary-soft: rgba(220, 38, 38, 0.1);
+      --primary-fg: #ffffff;
+      --accent: #0284c7;
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --code-bg: #0f172a;
+      --code-text: #f1f5f9;
+      --shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--primary); }
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Flow Explorer Layout */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover { color: var(--text); border-color: var(--muted); }
+    .pill.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .flow-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .flow-layout { grid-template-columns: 1fr; }
+    }
+
+    .flow-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 76vh;
+      overflow-y: auto;
+    }
+
+    .flow-item {
+      text-align: left;
+      cursor: pointer;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+
+    .flow-item:hover { background: var(--surface-2); }
+    .flow-item.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .flow-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .flow-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .flow-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .flow-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .flow-header h2 {
+      margin: 4px 0 6px;
+      font-size: 20px;
+    }
+
+    .flow-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .badge-green {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .step-btn {
+      cursor: pointer;
+      padding: 9px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .step-btn:hover { color: var(--text); border-color: var(--muted); }
+    .step-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .step-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .step-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .step-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .file-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .step-explain {
+      font-size: 14px;
+      margin: 10px 0 14px;
+    }
+
+    pre.code-box {
+      margin: 0 0 14px;
+      padding: 14px 16px;
+      border-radius: 9px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+    }
+
+    .viva-tip {
+      padding: 10px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+    }
+
+    .step-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Folder Decoder */
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .folder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .folder-card.yours { border-left: 4px solid var(--primary); }
+    .folder-card code {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Architecture & Checklist */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .card h3 { margin-top: 0; font-size: 16px; }
+    .pipeline-diagram {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .pipe-node {
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .pipe-arrow { color: var(--primary); font-weight: 800; }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .check-row:last-child { border-bottom: none; }
+    .check-row input { margin-top: 4px; accent-color: var(--primary); transform: scale(1.15); }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">B+</div>
+      <div>
+        <h1>Blood Donation System — Interactive Study & Flow Explorer</h1>
+        <p>Laravel 9 Full-Stack MVC + Service Layer • Offline Viva Companion</p>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button id="nav-flows" class="btn active" onclick="switchTab('flows')">1. All 12 System Flows (Line-by-Line)</button>
+      <button id="nav-folders" class="btn" onclick="switchTab('folders')">2. Folder Decoder (Study vs Ignore)</button>
+      <button id="nav-arch" class="btn" onclick="switchTab('arch')">3. Architecture Map & Study Checklist</button>
+      <button id="theme-btn" class="btn" onclick="toggleTheme()" title="Switch Light/Dark Theme">☀ / ☾ Theme</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: ALL 12 FLOWS ==================== -->
+    <section id="tab-flows">
+      <div class="filter-bar">
+        <div class="pill-group" id="actor-filters">
+          <button class="pill active" onclick="filterActor('all', this)">All Flows (12)</button>
+          <button class="pill" onclick="filterActor('public', this)">Public & Auth (3)</button>
+          <button class="pill" onclick="filterActor('admin', this)">Admin (3)</button>
+          <button class="pill" onclick="filterActor('donor', this)">Donor (3)</button>
+          <button class="pill" onclick="filterActor('bbc', this)">BBC & Certificates (3)</button>
+        </div>
+        <span style="font-size:12px; color:var(--muted);">Tip: Use keyboard <strong>←</strong> and <strong>→</strong> arrows to step through any flow!</span>
+      </div>
+
+      <div class="flow-layout">
+        <aside class="flow-list" id="flow-sidebar"></aside>
+
+        <div class="flow-stage">
+          <div class="flow-header">
+            <div class="flow-meta">
+              <span class="badge" id="fl-actor"></span>
+              <span id="fl-req"></span>
+            </div>
+            <h2 id="fl-title"></h2>
+            <div style="font-size:13px; color:var(--muted);" id="fl-summary"></div>
+          </div>
+
+          <div class="steps-grid" id="fl-steps-bar"></div>
+
+          <div class="step-card">
+            <div class="step-card-head">
+              <h3 class="step-card-title" id="st-title"></h3>
+              <span class="file-chip" id="st-file"></span>
+            </div>
+            <div style="font-size:12px; font-weight:600; color:var(--muted);" id="st-layer"></div>
+            <p class="step-explain" id="st-desc"></p>
+            <pre class="code-box"><code id="st-code"></code></pre>
+            <div class="viva-tip" id="st-viva"></div>
+
+            <div class="step-footer">
+              <span id="st-counter"></span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn" onclick="stepMove(-1)">← Previous Step</button>
+                <button class="btn active" onclick="stepMove(1)">Next Step →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FOLDER DECODER ==================== -->
+    <section id="tab-folders" class="hidden">
+      <div class="filter-bar">
+        <div class="pill-group" id="folder-filters">
+          <button class="pill active" onclick="setFolderFilter('all', this)">All Project Folders (12)</button>
+          <button class="pill" onclick="setFolderFilter('yours', this)">★ Your 5 Core Places (Study 100%)</button>
+          <button class="pill" onclick="setFolderFilter('engine', this)">Laravel Engine Boilerplate (Safe to Ignore — 7)</button>
+        </div>
+      </div>
+      <div class="folder-grid" id="folder-cards"></div>
+    </section>
+
+    <!-- ==================== TAB 3: ARCHITECTURE & CHECKLIST ==================== -->
+    <section id="tab-arch" class="hidden">
+      <div class="pipeline-diagram">
+        <div class="pipe-node">1. Browser (HTML + Bootstrap 5)</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-node">2. routes/web.php</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-node">3. RoleMiddleware & Policies</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-node">4. FormRequest Validation</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-node">5. Thin Controller</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-node">6. Service Layer</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-node">7. Eloquent Model ⇄ MySQL</div>
+      </div>
+
+      <div class="arch-grid">
+        <div class="card">
+          <h3>1. Template Style: Full-Stack MVC + Service Layer</h3>
+          <p style="font-size:13.5px; color:var(--muted);">
+            Unlike React + Node where Frontend and Backend run on two separate servers, <strong>Laravel handles both inside one project</strong>. Every page click sends an HTTP request to PHP, queries MySQL via Eloquent ORM, fills a <code>.blade.php</code> template, and returns finished HTML + Bootstrap 5 CSS.
+          </p>
+          <p style="font-size:13.5px; color:var(--muted); margin-bottom:0;">
+            <strong>Why add Services?</strong> Keeping date math (<code>EligibilityService</code>), transactions (<code>ReservationService</code>), and private files (<code>CertificateService</code>) out of Controllers prevents code duplication between Donor and BBC portals.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>2. Singleton Database Connection Flow</h3>
+          <p style="font-size:13.5px; color:var(--muted);">
+            On startup, <code>app/Providers/AppServiceProvider.php</code> (line 26) registers <code>DatabaseConnectionManager</code> with <code>$this->app->singleton(...)</code>.
+          </p>
+          <pre class="code-box" style="margin-bottom:0;"><code>$this->app->singleton(DatabaseConnectionManager::class, function ($app) {
+    return new DatabaseConnectionManager(
+        $app->make(DatabaseManager::class)
+    );
+});</code></pre>
+        </div>
+
+        <div class="card">
+          <h3>3. Configuration & Security Boundaries</h3>
+          <ul style="font-size:13.5px; color:var(--muted); padding-left:18px; margin:0;">
+            <li><strong><code>.env</code> → <code>config/</code>:</strong> MySQL credentials (<code>database.php</code>), private storage disk (<code>filesystems.php</code>), and initial admin seeder env (<code>seeding.php</code>).</li>
+            <li><strong>Role Guard:</strong> <code>RoleMiddleware</code> blocks cross-role URLs with <code>403 Forbidden</code>.</li>
+            <li><strong>Record Guard:</strong> <code>ReservationPolicy</code> & <code>CertificatePolicy</code> enforce <code>donor_id</code> and <code>center_id</code> ownership.</li>
+            <li><strong>History Protection:</strong> All 7 migrations use <code>restrictOnDelete()</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h3>Your Interactive 6-Step Study Checklist (Saved Automatically in Browser)</h3>
+        <div id="study-checklist"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const FLOWS = [
+      {
+        id: 1,
+        actor: "public",
+        actorLabel: "Public / Guest",
+        req: "GET /  •  FR-01",
+        title: "Flow 1: Public Center Directory & City Filter",
+        summary: "Allows any visitor (logged out or logged in) to browse registered Blood Bank Centers and filter them by city.",
+        steps: [
+          {
+            short: "1. View",
+            layer: "Frontend Blade Screen",
+            title: "Visitor Opens Home Page or Selects a City",
+            file: "resources/views/public/home.blade.php",
+            desc: "Browser requests GET / (or GET /?city_id=2 when filtering by city). Uses a GET form so city filters can be bookmarked or paginated.",
+            code: `<form method="GET" action="{{ route('public.home') }}">\n  <select name="city_id">...</select>\n  <button type="submit">Filter</button>\n</form>`,
+            viva: "Viva Note: Public browsing uses GET (read-only query parameters), whereas state-changing actions (register, book, cancel, complete) always use POST/PUT/DELETE with @csrf."
+          },
+          {
+            short: "2. Route",
+            layer: "URL Routing",
+            title: "Public Route Resolves HomeController",
+            file: "routes/web.php (line 30)",
+            desc: "Matches GET / with no 'auth' middleware attached so unauthenticated guests can browse centers freely.",
+            code: `Route::get('/', [HomeController::class, 'index'])->name('public.home');`,
+            viva: "Viva Note: Named routes ('public.home') let Blade views generate URLs dynamically via route('public.home') instead of hardcoding URL strings."
+          },
+          {
+            short: "3. Controller",
+            layer: "Backend HTTP Coordinator",
+            title: "Query Cities & Eager-Load Centers",
+            file: "app/Http/Controllers/Public/HomeController.php (lines 19–37)",
+            desc: "Loads all cities for the dropdown, checks if ?city_id= was passed, eager-loads each center's city via with('city'), and paginates 10 per page.",
+            code: `$cities = City::orderBy('name')->get();\n$selectedCityId = $request->filled('city_id') ? (int) $request->query('city_id') : null;\n\n$centersQuery = BloodBankCenter::with('city')->orderBy('name');\nif ($selectedCityId !== null) {\n    $centersQuery->where('city_id', $selectedCityId);\n}\n$centers = $centersQuery->paginate(10)->withQueryString();`,
+            viva: "Viva Note: BloodBankCenter::with('city') solves the N+1 query problem—fetching cities in 1 batch query instead of 10 separate SQL queries."
+          },
+          {
+            short: "4. Render",
+            layer: "Blade View + Master Layout",
+            title: "Render Bootstrap Cards & Pagination",
+            file: "resources/views/public/home.blade.php + layouts/app.blade.php",
+            desc: "Injects $centers and $cities into public/home.blade.php wrapped inside layouts/app.blade.php, displaying Government/Private badges, address, and phone.",
+            code: `@extends('layouts.app')\n@section('content')\n  @foreach($centers as $center)\n    <td>{{ $center->name }}</td>\n    <td>{{ $center->city->name }}</td>\n  @endforeach\n  {{ $centers->links() }}\n@endsection`,
+            viva: "Viva Note: Double curly braces {{ $center->name }} automatically run PHP htmlspecialchars() to prevent XSS script injection."
+          }
+        ]
+      },
+      {
+        id: 2,
+        actor: "public",
+        actorLabel: "Auth / Donor",
+        req: "GET & POST /register  •  FR-02, FR-06",
+        title: "Flow 2: Donor Self-Registration & Role Protection",
+        summary: "Validates unique email & National ID, hashes the password with bcrypt, assigns the 'donor' role server-side, and logs the donor in.",
+        steps: [
+          {
+            short: "1. Route/Guest",
+            layer: "Route & Guest Middleware",
+            title: "Guest-Only Registration Endpoint",
+            file: "routes/web.php (lines 34–36)",
+            desc: "Wrapped in Route::middleware('guest'): if an already logged-in user visits /register, RedirectIfAuthenticated sends them to their dashboard.",
+            code: `Route::middleware('guest')->group(function () {\n    Route::get('/register', [RegisterController::class, 'create'])->name('register');\n    Route::post('/register', [RegisterController::class, 'store'])->name('register.store');\n});`,
+            viva: "Viva Note: Only Donors can self-register. Admin is seeded via .env, and BBC accounts are created exclusively by Admin."
+          },
+          {
+            short: "2. Validate",
+            layer: "FormRequest Validation",
+            title: "Check Unique Email, Unique National ID & Password Match",
+            file: "app/Http/Requests/Auth/DonorRegistrationRequest.php (lines 20–30)",
+            desc: "Runs automatically before RegisterController::store(). If email or national_id already exists in users, redirects back to /register with field errors.",
+            code: `return [\n    'name' => ['required', 'string', 'max:255'],\n    'city_id' => ['required', 'integer', 'exists:cities,id'],\n    'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],\n    'phone' => ['required', 'string', 'max:20'],\n    'national_id' => ['required', 'string', 'max:20', 'unique:users,national_id'],\n    'password' => ['required', 'string', 'min:8', 'confirmed'],\n];`,
+            viva: "Viva Note: Database UNIQUE indexes on users.email and users.national_id back up these validation rules at the MySQL level."
+          },
+          {
+            short: "3. Create User",
+            layer: "Controller + Encapsulation",
+            title: "Hash Password & Force 'donor' Role Server-Side",
+            file: "app/Http/Controllers/Auth/RegisterController.php (lines 38–52)",
+            desc: "Hashes password via Hash::make() and sets $donor->role_id explicitly on the server because role_id is excluded from User::$fillable.",
+            code: `$donorRole = Role::where('name', Role::NAME_DONOR)->firstOrFail();\n$donor = new User([\n    'city_id' => $validated['city_id'],\n    'name' => $validated['name'],\n    'email' => $validated['email'],\n    'password' => Hash::make($validated['password']),\n    'phone' => $validated['phone'],\n    'national_id' => $validated['national_id'],\n]);\n$donor->role_id = $donorRole->id;\n$donor->save();`,
+            viva: "Viva Note: Excluding role_id from $fillable is our prime Encapsulation & security example—a user can never tamper with form HTML to register as Admin!"
+          },
+          {
+            short: "4. Login",
+            layer: "Session & Redirect",
+            title: "Auto-Login, Regenerate Session & Redirect",
+            file: "app/Http/Controllers/Auth/RegisterController.php (lines 54–59)",
+            desc: "Logs the new donor in immediately, regenerates the session ID to prevent session fixation, and redirects to /donor/dashboard.",
+            code: `Auth::login($donor);\n$request->session()->regenerate();\nreturn redirect()->route('donor.dashboard')\n    ->with('success', 'Your donor account has been created successfully.');`,
+            viva: "Viva Note: with('success', ...) flashes a one-time message to the session that layouts/partials/alerts.blade.php displays as a green alert."
+          }
+        ]
+      },
+      {
+        id: 3,
+        actor: "public",
+        actorLabel: "All 3 Roles",
+        req: "POST /login & POST /logout  •  FR-02",
+        title: "Flow 3: Unified Login, Role Redirect & Logout",
+        summary: "One shared /login form authenticates Admin, Donor, and BBC users and routes each to their own portal dashboard.",
+        steps: [
+          {
+            short: "1. Validate",
+            layer: "FormRequest",
+            title: "Validate Email & Password Presence",
+            file: "app/Http/Requests/Auth/LoginRequest.php",
+            desc: "Ensures email is valid format and password is non-empty before attempting authentication.",
+            code: `'email' => ['required', 'string', 'email'],\n'password' => ['required', 'string'],`,
+            viva: "Viva Note: All three roles share the single users table + roles table, allowing one clean authentication pipeline."
+          },
+          {
+            short: "2. Auth Check",
+            layer: "Authentication",
+            title: "Verify Bcrypt Password & Regenerate Session",
+            file: "app/Http/Controllers/Auth/LoginController.php (lines 31–39)",
+            desc: "Auth::attempt() fetches the user by email and runs bcrypt verification against users.password. On mismatch, returns generic error.",
+            code: `$credentials = $request->only('email', 'password');\nif (! Auth::attempt($credentials)) {\n    return back()\n        ->withErrors(['email' => 'The provided credentials do not match our records.'])\n        ->onlyInput('email');\n}\n$request->session()->regenerate();`,
+            viva: "Viva Note: Returning one generic message ('credentials do not match') prevents attackers from guessing which emails exist."
+          },
+          {
+            short: "3. Role Match",
+            layer: "Role Dashboard Resolver",
+            title: "Redirect User to Role-Specific Dashboard",
+            file: "app/Providers/RouteServiceProvider.php (lines 25–33)",
+            desc: "Inspects $user->role->name using PHP 8 match() and returns the exact dashboard route name.",
+            code: `public static function dashboardRouteFor(?User $user): string\n{\n    return match ($user?->role?->name) {\n        Role::NAME_ADMIN => 'admin.dashboard',\n        Role::NAME_DONOR => 'donor.dashboard',\n        Role::NAME_BBC   => 'bbc.dashboard',\n        default          => 'public.home',\n    };\n}`,
+            viva: "Viva Note: RedirectIfAuthenticated middleware also reuses dashboardRouteFor() whenever a logged-in user visits /login."
+          },
+          {
+            short: "4. Logout",
+            layer: "Session Invalidation",
+            title: "POST /logout Destroys Session & CSRF Token",
+            file: "app/Http/Controllers/Auth/LoginController.php (lines 51–61)",
+            desc: "Logs out, invalidates server session storage, regenerates the CSRF token, and redirects back to public home.",
+            code: `Auth::logout();\n$request->session()->invalidate();\n$request->session()->regenerateToken();\nreturn redirect()->route('public.home');`,
+            viva: "Viva Note: Logout uses POST (not GET) with @csrf so malicious external images/links cannot force a user to log out."
+          }
+        ]
+      },
+      {
+        id: 4,
+        actor: "admin",
+        actorLabel: "Administrator",
+        req: "/admin/cities & /admin/donation-types  •  FR-03, FR-05",
+        title: "Flow 4: City & Donation Type CRUD + Safe Deletion",
+        summary: "Admin adds, searches, and edits cities & donation types, while referenced records are protected from deletion.",
+        steps: [
+          {
+            short: "1. Role Guard",
+            layer: "Middleware Authorization",
+            title: "Enforce 'role:admin' on All /admin/* Routes",
+            file: "app/Http/Middleware/RoleMiddleware.php (lines 22–38)",
+            desc: "Checks $request->user()->role->name === 'admin'. Donors or BBC staff visiting /admin/cities immediately receive 403 Forbidden.",
+            code: `$userRole = $user->role?->name;\nif (! $userRole || ! in_array($userRole, $roles, true)) {\n    abort(403, 'You are not authorized to access this section.');\n}`,
+            viva: "Viva Note: RoleMiddleware is registered as 'role' on line 66 of app/Http/Kernel.php."
+          },
+          {
+            short: "2. List/Search",
+            layer: "Controller + Eloquent Count",
+            title: "List Records With Reference Counts & Search",
+            file: "app/Http/Controllers/Admin/CityController.php (lines 17–33)",
+            desc: "Uses withCount(['users', 'bloodBankCenters']) (or withCount('reservations') on DonationType) to display usage counts in the table.",
+            code: `$citiesQuery = City::withCount(['users', 'bloodBankCenters'])->orderBy('name');\nif ($search !== '') {\n    $citiesQuery->where('name', 'like', '%' . $search . '%');\n}`,
+            viva: "Viva Note: DonationTypeRequest enforces minimum_gap_days >= 1 integer and unique type names."
+          },
+          {
+            short: "3. Safe Delete",
+            layer: "Historical Data Integrity",
+            title: "Block Deletion When Referenced by Users/Centers/Reservations",
+            file: "CityController.php (lines 68–81) & DonationTypeController.php (lines 68–81)",
+            desc: "Checks exists() on related records before deleting. If linked, redirects back with a clear red error message instead of crashing.",
+            code: `if ($city->users()->exists() || $city->bloodBankCenters()->exists()) {\n    return redirect()->route('admin.cities.index')\n        ->with('error', 'Cannot delete this city because it is referenced...');\n}\n$city->delete();`,
+            viva: "Viva Note: Backed by MySQL restrictOnDelete() foreign keys—neither PHP nor MySQL allows orphan or cascade-deleted history."
+          }
+        ]
+      },
+      {
+        id: 5,
+        actor: "admin",
+        actorLabel: "Administrator",
+        req: "POST & PUT /admin/centers  •  FR-04",
+        title: "Flow 5: Create/Edit Center + Linked BBC Account (Transaction)",
+        summary: "Creates a Blood Bank Center and its dedicated 1-to-1 BBC login account atomically inside a single database transaction.",
+        steps: [
+          {
+            short: "1. Validate",
+            layer: "FormRequest",
+            title: "Validate Center Fields + BBC Credentials Together",
+            file: "app/Http/Requests/Admin/StoreBloodBankCenterRequest.php",
+            desc: "Validates name, city_id, address, contact_number, type ('government' or 'private'), unique bbc_email, and confirmed bbc_password.",
+            code: `'type' => ['required', 'string', Rule::in(['government', 'private'])],\n'bbc_email' => ['required', 'string', 'email', 'unique:users,email'],\n'bbc_password' => ['required', 'string', 'min:8', 'confirmed'],`,
+            viva: "Viva Note: On edit (UpdateBloodBankCenterRequest), bbc_password is nullable so Admin can update a center's phone/address without resetting its password."
+          },
+          {
+            short: "2. Transaction",
+            layer: "Atomic Multi-Table Write",
+            title: "Create BBC User + BloodBankCenter in DB::transaction()",
+            file: "app/Http/Controllers/Admin/BloodBankCenterController.php (lines 68–88)",
+            desc: "Creates the BBC User account first (with role_id = bbc, national_id = null), then creates BloodBankCenter linked via user_id = $bbcUser->id.",
+            code: `DB::transaction(function () use ($validated, $bbcRole) {\n    $bbcUser = new User([\n        'name' => $validated['name'],\n        'email' => $validated['bbc_email'],\n        'password' => Hash::make($validated['bbc_password']),\n        'phone' => $validated['contact_number'],\n    ]);\n    $bbcUser->role_id = $bbcRole->id;\n    $bbcUser->save();\n\n    BloodBankCenter::create([\n        'city_id' => $validated['city_id'],\n        'user_id' => $bbcUser->id,\n        'name' => $validated['name'],\n        'address' => $validated['address'],\n        'contact_number' => $validated['contact_number'],\n        'type' => $validated['type'],\n    ]);\n});`,
+            viva: "Viva Note: If creating BloodBankCenter fails for any reason, DB::transaction() automatically rolls back the users row so no orphan BBC login is left behind!"
+          },
+          {
+            short: "3. Protect",
+            layer: "Delete Protection",
+            title: "Block Deleting Any Center With Reservations",
+            file: "app/Http/Controllers/Admin/BloodBankCenterController.php (lines 153–173)",
+            desc: "Checks $center->reservations()->exists() before allowing deletion so past or upcoming reservation records are never lost.",
+            code: `if ($center->reservations()->exists()) {\n    return redirect()->route('admin.centers.index')\n        ->with('error', 'Cannot delete this blood bank center because it has historical reservations.');\n}`,
+            viva: "Viva Note: blood_bank_centers.user_id has a UNIQUE index in MySQL, guaranteeing 1 BBC login <-> 1 Center."
+          }
+        ]
+      },
+      {
+        id: 6,
+        actor: "admin",
+        actorLabel: "Administrator",
+        req: "GET /admin/donors  •  FR-06.4",
+        title: "Flow 6: Admin Donor Directory & Multi-Field Search",
+        summary: "Lists registered donors with reservation counts, city filter, and safe grouped search across name, email, phone, and National ID.",
+        steps: [
+          {
+            short: "1. Safe Select",
+            layer: "Data Privacy Query",
+            title: "Select Only Safe Donor Columns (Exclude Password)",
+            file: "app/Http/Controllers/Admin/DonorController.php (lines 23–30)",
+            desc: "Filters users by donor role_id, explicitly omits password from SELECT, and eager-loads city + reservations_count.",
+            code: `$donorsQuery = User::query()\n    ->select(['id', 'role_id', 'city_id', 'name', 'email', 'phone', 'national_id', 'created_at'])\n    ->where('role_id', $donorRoleId)\n    ->with('city')\n    ->withCount('reservations');`,
+            viva: "Viva Note: In addition to User::$hidden = ['password'], omitting password in SQL SELECT follows defense-in-depth."
+          },
+          {
+            short: "2. Grouped Search",
+            layer: "Scoped SQL WHERE Closure",
+            title: "Search Name / Email / Phone / National ID Safely",
+            file: "app/Http/Controllers/Admin/DonorController.php (lines 36–43)",
+            desc: "Wraps the OR LIKE conditions inside a closure so SQL adds parentheses: WHERE role_id = donor AND (name LIKE ... OR email LIKE ...).",
+            code: `if ($search !== '') {\n    $donorsQuery->where(function ($query) use ($search) {\n        $query->where('name', 'like', '%' . $search . '%')\n            ->orWhere('email', 'like', '%' . $search . '%')\n            ->orWhere('phone', 'like', '%' . $search . '%')\n            ->orWhere('national_id', 'like', '%' . $search . '%');\n    });\n}`,
+            viva: "Viva Note: Without the inner function($query) closure, SQL OR precedence would return Admin or BBC accounts matching the search term!"
+          }
+        ]
+      },
+      {
+        id: 7,
+        actor: "donor",
+        actorLabel: "Donor",
+        req: "/donor/profile & /donor/donation-types  •  FR-06.3, FR-07.1",
+        title: "Flow 7: Donor Profile Update & Live Eligibility Preview",
+        summary: "Donor edits their own profile safely and views medical precautions + calculated next eligible date for every donation type.",
+        steps: [
+          {
+            short: "1. Own Profile",
+            layer: "Profile Validation & Save",
+            title: "Ignore Current Donor ID on Unique Check",
+            file: "UpdateDonorProfileRequest.php & Donor/ProfileController.php",
+            desc: "Uses Rule::unique('users', 'email')->ignore($donorId) so keeping your own email succeeds, and updates $request->user() directly.",
+            code: `$donor = $request->user();\n$donor->name = $validated['name'];\n$donor->city_id = $validated['city_id'];\nif (! empty($validated['password'])) {\n    $donor->password = Hash::make($validated['password']);\n}\n$donor->save();`,
+            viva: "Viva Note: Notice /donor/profile has no {user} ID in the URL—it always edits $request->user(), making it impossible to edit someone else's profile."
+          },
+          {
+            short: "2. Next Date",
+            layer: "Service Calculation",
+            title: "Compute Next Eligible Date Per Donation Type",
+            file: "Donor/DonationTypeController.php & EligibilityService.php (lines 20–32)",
+            desc: "Loops over each DonationType calling getNextEligibleDate($donor, $type), adding minimum_gap_days to the latest completed donation's completed_at.",
+            code: `public function getNextEligibleDate(User $donor, DonationType $donationType): ?Carbon\n{\n    $latestCompleted = $this->findLatestCompletedReservation($donor, $donationType);\n    if (! $latestCompleted || ! $latestCompleted->completed_at) {\n        return null;\n    }\n    return $latestCompleted->completed_at->copy()->startOfDay()\n        ->addDays($donationType->minimum_gap_days);\n}`,
+            viva: "Viva Note: Returning null means the donor has no previous completed donation of this type and sees 'Eligible Today'."
+          }
+        ]
+      },
+      {
+        id: 8,
+        actor: "donor",
+        actorLabel: "Donor (Core Flow)",
+        req: "POST /donor/reservations  •  FR-07, FR-08",
+        title: "Flow 8: Donor Books Appointment (Gap Rule & Transaction)",
+        summary: "Validates inputs, re-verifies minimum donation gap server-side inside a transaction, generates a unique BD-... code, and creates a pending reservation.",
+        steps: [
+          {
+            short: "1. View",
+            layer: "Frontend Booking Form",
+            title: "Donor Selects Center, Type & Future Date",
+            file: "resources/views/donor/reservations/create.blade.php",
+            desc: "Displays centers, donation types (with earliest eligible date hints), sets min=today on date picker, and posts to route('donor.reservations.store').",
+            code: `<form method="POST" action="{{ route('donor.reservations.store') }}">\n  @csrf\n  <select name="center_id">...</select>\n  <select name="donation_type_id">...</select>\n  <input type="date" name="scheduled_date" min="{{ $minDate }}">\n</form>`,
+            viva: "Viva Note: HTML min={{ $minDate }} helps usability, while EligibilityService enforces the rule strictly on the server (FR-08.6)."
+          },
+          {
+            short: "2. Validate",
+            layer: "FormRequest + RoleMiddleware",
+            title: "Verify Role === 'donor' & Valid Foreign Keys",
+            file: "app/Http/Requests/Donor/StoreReservationRequest.php",
+            desc: "Ensures center_id exists in blood_bank_centers, donation_type_id exists in donation_types, and scheduled_date matches Y-m-d.",
+            code: `return [\n    'center_id' => ['required', 'integer', 'exists:blood_bank_centers,id'],\n    'donation_type_id' => ['required', 'integer', 'exists:donation_types,id'],\n    'scheduled_date' => ['required', 'date_format:Y-m-d'],\n];`,
+            viva: "Viva Note: Field format checks live in FormRequest; multi-query business rules live in ReservationService + EligibilityService."
+          },
+          {
+            short: "3. Controller",
+            layer: "Thin Controller",
+            title: "Delegate Booking Workflow to ReservationService",
+            file: "app/Http/Controllers/Donor/ReservationController.php (lines 77–90)",
+            desc: "Passes authenticated donor and validated array to ReservationService::createReservation(), then redirects to receipt page.",
+            code: `$reservation = $this->reservationService->createReservation(\n    $request->user(),\n    $request->validated()\n);\nreturn redirect()->route('donor.reservations.show', $reservation);`,
+            viva: "Viva Note: Look how clean the controller is—only 6 lines—because abstraction hides transaction and gap details inside the Service Layer!"
+          },
+          {
+            short: "4. Gap Check",
+            layer: "EligibilityService",
+            title: "Check Past Date & Latest Completed Donation Gap",
+            file: "app/Services/EligibilityService.php (lines 39–100)",
+            desc: "Rejects past dates, queries latest status='completed' reservation for this donor + type (ignoring pending & cancelled), and checks scheduledDate >= completed_at + minimum_gap_days.",
+            code: `$latestCompleted = Reservation::where('donor_id', $donor->id)\n    ->where('donation_type_id', $donationType->id)\n    ->where('status', Reservation::STATUS_COMPLETED)\n    ->whereNotNull('completed_at')\n    ->orderByDesc('completed_at')\n    ->first();\n\n$nextEligibleDate = $completionDate->copy()->addDays($donationType->minimum_gap_days);\nif ($selectedDate->lt($nextEligibleDate)) {\n    return ['eligible' => false, 'message' => '...'];\n}`,
+            viva: "Viva Note: Why ignore pending & cancelled? Because blood was never drawn in those appointments—counting them would falsely lock donors out!"
+          },
+          {
+            short: "5. Transaction",
+            layer: "ReservationService + MySQL",
+            title: "Generate Unique BD-... Number & Insert Pending Row",
+            file: "app/Services/ReservationService.php (lines 40–66, 139–146)",
+            desc: "Inside DB::transaction(), generates BD-YYYYMMDD-XXXXXXXX (looping until unique) and inserts status='pending', completed_at=null.",
+            code: `return DB::transaction(function () use ($donor, $data) {\n    // ... eligibility check throws ValidationException if ineligible ...\n    return Reservation::create([\n        'donor_id' => $donor->id,\n        'center_id' => $center->id,\n        'donation_type_id' => $donationType->id,\n        'reservation_number' => $this->generateUniqueReservationNumber(),\n        'scheduled_date' => $scheduledDate->toDateString(),\n        'status' => Reservation::STATUS_PENDING,\n        'completed_at' => null,\n    ]);\n});`,
+            viva: "Viva Note: Unlimited daily capacity (BR-02) means there is no daily slot limit check—multiple donors can book the same center & date."
+          }
+        ]
+      },
+      {
+        id: 9,
+        actor: "donor",
+        actorLabel: "Donor",
+        req: "POST /donor/reservations/{reservation}/cancel  •  FR-07.6, BR-08",
+        title: "Flow 9: Donor Views Receipt & Cancels Pending Booking",
+        summary: "Verifies record ownership via ReservationPolicy and transitions a pending reservation to cancelled while keeping history.",
+        steps: [
+          {
+            short: "1. Policy",
+            layer: "Record Ownership Guard",
+            title: "ReservationPolicy Blocks Other Donors With 403",
+            file: "app/Policies/ReservationPolicy.php (lines 18–40)",
+            desc: "$this->authorize('cancel', $reservation) checks $reservation->donor_id === $user->id. Changing the URL ID to another donor's booking returns 403 Forbidden.",
+            code: `public function cancel(User $user, Reservation $reservation): bool\n{\n    return $user->isDonor() && (int) $reservation->donor_id === (int) $user->id;\n}`,
+            viva: "Viva Note: RoleMiddleware checks WHO you are ('donor'); ReservationPolicy checks WHICH record you own (donor_id === user->id)."
+          },
+          {
+            short: "2. Cancel",
+            layer: "State Machine Transition",
+            title: "Allow Only 'pending' → 'cancelled' & Retain Row",
+            file: "app/Services/ReservationService.php (lines 75–91)",
+            desc: "Rejects cancelling if already completed or cancelled. Sets status = 'cancelled' and saves without deleting the database record.",
+            code: `if ($reservation->status !== Reservation::STATUS_PENDING) {\n    throw ValidationException::withMessages([\n        'status' => 'Only pending reservations can be cancelled.',\n    ]);\n}\n$reservation->status = Reservation::STATUS_CANCELLED;\n$reservation->save();`,
+            viva: "Viva Note: Terminal states—once a reservation is 'completed' or 'cancelled', its status can never change again."
+          }
+        ]
+      },
+      {
+        id: 10,
+        actor: "bbc",
+        actorLabel: "BBC Staff",
+        req: "GET /bbc/reservations & /{reservation}  •  FR-09",
+        title: "Flow 10: BBC Daily Schedule, Scoped Search & Gap Warning",
+        summary: "BBC views today's appointments or searches a reservation number strictly within its own center, and sees live gap warnings.",
+        steps: [
+          {
+            short: "1. Scope Query",
+            layer: "Center Isolation",
+            title: "Filter Strictly by Logged-In BBC's center_id",
+            file: "app/Http/Controllers/BBC/ReservationController.php (lines 37–54)",
+            desc: "Always starts with Reservation::where('center_id', $center->id). Shows today's schedule by default, or searches reservation_number within this center.",
+            code: `$center = $request->user()->bloodBankCenter;\n$query = Reservation::where('center_id', $center->id)\n    ->with(['donor.city', 'donationType', 'certificate']);\n\nif ($reservationNumber !== '') {\n    $query->where('reservation_number', $reservationNumber);\n} else {\n    $query->whereDate('scheduled_date', $today);\n}`,
+            viva: "Viva Note: Searching another center's BD-... reservation number returns no results because where('center_id', $center->id) is always applied!"
+          },
+          {
+            short: "2. Inspect Gap",
+            layer: "Double-Booking Detection",
+            title: "Check Eligibility Against Today Before Showing Confirm Button",
+            file: "app/Http/Controllers/BBC/ReservationController.php (lines 72–91)",
+            desc: "Authorizes via ReservationPolicy::view(), then runs checkEligibility(..., now()). If donor completed another same-type donation recently, sets $isBlockedByGap = true.",
+            code: `$this->authorize('view', $reservation);\n$completionEligibility = $this->eligibilityService->checkEligibility(\n    $reservation->donor,\n    $reservation->donationType,\n    now()\n);\n$isBlockedByGap = $reservation->status === Reservation::STATUS_PENDING\n    && ! $completionEligibility['eligible'];`,
+            viva: "Viva Note: In bbc/reservations/show.blade.php, $isBlockedByGap displays a red 'Donation Gap Violation — Completion Blocked' alert and disables the button!"
+          }
+        ]
+      },
+      {
+        id: 11,
+        actor: "bbc",
+        actorLabel: "BBC Staff",
+        req: "POST /bbc/reservations/{reservation}/complete  •  FR-09.5",
+        title: "Flow 11: BBC Confirms Donation Completion",
+        summary: "Verifies center ownership, re-checks minimum donation gap server-side, marks status='completed', and stamps completed_at=now().",
+        steps: [
+          {
+            short: "1. Policy",
+            layer: "Center Ownership Guard",
+            title: "Verify Reservation Belongs to This BBC's Center",
+            file: "app/Policies/ReservationPolicy.php (lines 46–55)",
+            desc: "Checks $user->isBbc() and $reservation->center_id === $user->bloodBankCenter?->id. Blocks any other center with 403 Forbidden.",
+            code: `public function complete(User $user, Reservation $reservation): bool\n{\n    $centerId = $user->bloodBankCenter?->id;\n    return $user->isBbc() && $centerId !== null\n        && (int) $reservation->center_id === (int) $centerId;\n}`,
+            viva: "Viva Note: Both ReservationPolicy AND ReservationService verify center ownership for defense-in-depth."
+          },
+          {
+            short: "2. Complete",
+            layer: "Server-Side Gap Re-Check & Timestamp",
+            title: "Re-Verify Eligibility at Completion Time & Stamp completed_at",
+            file: "app/Services/ReservationService.php (lines 101–134)",
+            desc: "Ensures status === 'pending', re-runs checkEligibility(..., now()) on the server, updates status = 'completed', and sets completed_at = now().",
+            code: `if ($reservation->status !== Reservation::STATUS_PENDING) {\n    throw ValidationException::withMessages(['status' => 'Only pending...']);\n}\n$eligibility = $this->eligibilityService->checkEligibility(\n    $reservation->donor, $reservation->donationType, now()\n);\nif (! $eligibility['eligible']) {\n    throw ValidationException::withMessages(['status' => 'Cannot confirm...']);\n}\n$reservation->status = Reservation::STATUS_COMPLETED;\n$reservation->completed_at = now();\n$reservation->save();`,
+            viva: "Viva Note: Why store completed_at separately from scheduled_date? Because recovery intervals must be measured from when blood was actually donated!"
+          }
+        ]
+      },
+      {
+        id: 12,
+        actor: "bbc",
+        actorLabel: "BBC → Donor",
+        req: "POST .../certificate & GET /donor/certificates/{id}/download  •  FR-10",
+        title: "Flow 12: Private Certificate Upload & Authorized Download",
+        summary: "BBC uploads a validated PDF/JPG/PNG (<= 5 MB) into private non-public storage; only the owning Donor can stream the download.",
+        steps: [
+          {
+            short: "1. Validate File",
+            layer: "MIME & Size Check",
+            title: "Allow Only PDF/JPG/JPEG/PNG Up to 5 MB (5120 KB)",
+            file: "app/Http/Requests/BBC/UploadCertificateRequest.php",
+            desc: "Inspects real file MIME signature (blocking disguised scripts/executables) and enforces max 5120 KB.",
+            code: `public function rules(): array\n{\n    return [\n        'certificate' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],\n    ];\n}`,
+            viva: "Viva Note: Form HTML must include enctype='multipart/form-data' whenever uploading files in Laravel."
+          },
+          {
+            short: "2. Private Store",
+            layer: "CertificateService Upload",
+            title: "Save File to storage/app/private/certificates & Metadata to MySQL",
+            file: "app/Services/CertificateService.php (lines 25–58)",
+            desc: "Verifies reservation is 'completed' and has no existing certificate, writes file to 'private' disk, and inserts row in certificates table.",
+            code: `if ($reservation->status !== Reservation::STATUS_COMPLETED) { ... }\nif ($reservation->certificate()->exists()) { ... }\n\n$storedPath = $file->store('certificates', 'private');\n\nreturn Certificate::create([\n    'reservation_id' => $reservation->id,\n    'uploaded_by' => $bbcUser->id,\n    'file_path' => $storedPath,\n    'original_filename' => $file->getClientOriginalName(),\n    'uploaded_at' => now(),\n]);`,
+            viva: "Viva Note: Why not store PDFs inside MySQL BLOBs or public/? Disk keeps MySQL fast, and storage/app/private prevents direct URL guessing!"
+          },
+          {
+            short: "3. Donor Policy",
+            layer: "Download Authorization",
+            title: "CertificatePolicy Verifies Owning Donor",
+            file: "Donor/CertificateController.php & CertificatePolicy.php",
+            desc: "When Donor clicks Download, CertificatePolicy checks $certificate->reservation->donor_id === $user->id. Anyone else gets 403 Forbidden.",
+            code: `public function download(User $user, Certificate $certificate): bool\n{\n    $reservation = $certificate->reservation;\n    return $user->isDonor() && $reservation !== null\n        && (int) $reservation->donor_id === (int) $user->id;\n}`,
+            viva: "Viva Note: Even knowing the certificate ID (/donor/certificates/1/download) cannot bypass CertificatePolicy!"
+          },
+          {
+            short: "4. Stream File",
+            layer: "HTTP StreamedResponse",
+            title: "Stream File From Private Disk With Original Filename",
+            file: "app/Services/CertificateService.php (lines 65–81)",
+            desc: "Checks Storage::disk('private')->exists($file_path) (404 if missing) and streams the file with original_filename.",
+            code: `if (! Storage::disk('private')->exists($certificate->file_path)) {\n    abort(404, 'Certificate file not found.');\n}\nreturn Storage::disk('private')->download(\n    $certificate->file_path,\n    $certificate->original_filename\n);`,
+            viva: "Viva Note: Certificate::$hidden = ['file_path'] hides internal server disk paths if a model is ever serialized."
+          }
+        ]
+      }
+    ];
+
+    const FOLDERS = [
+      { name: "routes/web.php", group: "yours", badge: "★ STUDY — URL Map", desc: "93-line traffic map connecting every URL (/login, /admin/*, /donor/*, /bbc/*) and middleware group to its Controller method." },
+      { name: "app/", group: "yours", badge: "★ STUDY — Backend", desc: "100% of your PHP backend: Models/ (7 tables), Http/Controllers/, Http/Requests/ (validation), Policies/ (ownership), RoleMiddleware, and Services/." },
+      { name: "resources/views/", group: "yours", badge: "★ STUDY — Frontend", desc: "All Blade HTML + Bootstrap 5 templates (.blade.php): layouts/app.blade.php plus public/, auth/, admin/, donor/, and bbc/." },
+      { name: "database/", group: "yours", badge: "★ STUDY — Database", desc: "migrations/ creates the 7 MySQL tables with restrictOnDelete() foreign keys; seeders/ inserts roles, cities, donation types, and initial admin." },
+      { name: ".env & config/", group: "yours", badge: "★ STUDY — Config", desc: ".env stores local MySQL credentials & admin password; config/database.php, filesystems.php ('private' disk), and seeding.php read them." },
+      { name: "public/", group: "engine", badge: "Web Root Entry", desc: "Browser front door (public/index.php) plus static public/css/app.css & public/js/app.js. Private certificates are kept OUT of here!" },
+      { name: "bootstrap/", group: "engine", badge: "Ignore — Engine Boot", desc: "Means 'booting up PHP'—NOT Twitter Bootstrap CSS! bootstrap/app.php starts Laravel and bootstrap/cache/ speeds up package loading." },
+      { name: "app/Http/Kernel.php", group: "engine", badge: "Middleware Registry", desc: "Central list of HTTP security guards (sessions, CSRF). Only line 66 ('role' => RoleMiddleware::class) was added for our project." },
+      { name: "lang/en/", group: "engine", badge: "Ignore — Default Text", desc: "Laravel's built-in English validation sentences (e.g., 'The email has already been taken.'). Auto-generated by Laravel." },
+      { name: "storage/", group: "engine", badge: "Private Disk + Cache", desc: "storage/app/private/certificates/ stores uploaded certificates safely. storage/framework/ holds temporary sessions and compiled views." },
+      { name: "vendor/", group: "engine", badge: "Ignore — Libraries", desc: "Equivalent to node_modules/—holds downloaded Laravel framework packages managed by Composer. Never edit." },
+      { name: "artisan & composer.json", group: "engine", badge: "CLI & Package List", desc: "artisan runs terminal commands (serve, migrate:fresh --seed); composer.json lists PHP dependencies." }
+    ];
+
+    const CHECKLIST = [
+      "Step 1 (10m): Open database/migrations/ alongside app/Models/ to see the 7 tables and their relationships.",
+      "Step 2 (5m): Read routes/web.php top-to-bottom (93 lines) to see Public, Auth, Admin, Donor, and BBC route groups.",
+      "Step 3 (15m): Study app/Services/ (EligibilityService, ReservationService, CertificateService, DatabaseConnectionManager).",
+      "Step 4 (15m): Click through all 12 System Flows in Tab 1 of this Explorer (especially Flows 2, 5, 8, 11, and 12).",
+      "Step 5 (10m): Review 01-php-and-oop-fundamentals.md & 02-laravel-fundamentals.md for OOP pillars and PHP syntax.",
+      "Step 6 (15m): Practice speaking answers out loud from 04-viva-questions-and-answers.md and run the live demo in ../06-setup-and-verification/setup-and-verification-guide.md."
+    ];
+
+    let activeActor = "all";
+    let activeFlowIdx = 7; // Default to Flow 8 (Donor Books Appointment) or Flow 1? Let's start at Flow 1 (idx 0)!
+    activeFlowIdx = 0;
+    let activeStepIdx = 0;
+    let currentFolderFilter = "all";
+
+    function switchTab(tab) {
+      ["flows", "folders", "arch"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+      });
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("bds_theme", next); } catch (e) {}
+    }
+
+    function filterActor(actor, btn) {
+      activeActor = actor;
+      document.querySelectorAll("#actor-filters .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const firstMatch = FLOWS.findIndex(f => actor === "all" || f.actor === actor);
+      if (firstMatch >= 0) {
+        activeFlowIdx = firstMatch;
+        activeStepIdx = 0;
+      }
+      renderSidebar();
+      renderFlowStage();
+    }
+
+    function selectFlow(idx) {
+      activeFlowIdx = idx;
+      activeStepIdx = 0;
+      renderSidebar();
+      renderFlowStage();
+    }
+
+    function selectStep(idx) {
+      activeStepIdx = idx;
+      renderFlowStage();
+    }
+
+    function stepMove(delta) {
+      const steps = FLOWS[activeFlowIdx].steps;
+      activeStepIdx = (activeStepIdx + delta + steps.length) % steps.length;
+      renderFlowStage();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderSidebar() {
+      const sb = document.getElementById("flow-sidebar");
+      sb.innerHTML = FLOWS.map((f, idx) => {
+        if (activeActor !== "all" && f.actor !== activeActor) return "";
+        const cls = idx === activeFlowIdx ? "flow-item active" : "flow-item";
+        return `<button class="${cls}" onclick="selectFlow(${idx})">
+          <div class="flow-item-top">
+            <span>${f.actorLabel}</span>
+            <span>${f.steps.length} steps</span>
+          </div>
+          <div class="flow-item-title">${escapeHtml(f.title)}</div>
+        </button>`;
+      }).join("");
+    }
+
+    function renderFlowStage() {
+      const flow = FLOWS[activeFlowIdx];
+      const step = flow.steps[activeStepIdx];
+
+      document.getElementById("fl-actor").textContent = flow.actorLabel;
+      document.getElementById("fl-req").textContent = flow.req;
+      document.getElementById("fl-title").textContent = flow.title;
+      document.getElementById("fl-summary").textContent = flow.summary;
+
+      document.getElementById("fl-steps-bar").innerHTML = flow.steps.map((s, i) => {
+        const cls = i === activeStepIdx ? "step-btn active" : "step-btn";
+        return `<button class="${cls}" onclick="selectStep(${i})">${escapeHtml(s.short)}</button>`;
+      }).join("");
+
+      document.getElementById("st-title").textContent = step.title;
+      document.getElementById("st-file").textContent = step.file;
+      document.getElementById("st-layer").textContent = step.layer;
+      document.getElementById("st-desc").textContent = step.desc;
+      document.getElementById("st-code").textContent = step.code;
+      document.getElementById("st-viva").textContent = step.viva;
+      document.getElementById("st-counter").textContent = `Step ${activeStepIdx + 1} of ${flow.steps.length} in ${flow.title}`;
+    }
+
+    function setFolderFilter(filter, btn) {
+      currentFolderFilter = filter;
+      document.querySelectorAll("#folder-filters .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderFolders();
+    }
+
+    function renderFolders() {
+      const grid = document.getElementById("folder-cards");
+      grid.innerHTML = FOLDERS.filter(f => currentFolderFilter === "all" || f.group === currentFolderFilter)
+        .map(f => {
+          const cardCls = f.group === "yours" ? "folder-card yours" : "folder-card";
+          const badgeCls = f.group === "yours" ? "badge" : "badge badge-green";
+          return `<div class="${cardCls}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <code>${escapeHtml(f.name)}</code>
+              <span class="${badgeCls}">${escapeHtml(f.badge)}</span>
+            </div>
+            <div style="font-size:13px; color:var(--muted);">${escapeHtml(f.desc)}</div>
+          </div>`;
+        }).join("");
+    }
+
+    function renderChecklist() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem("bds_checklist") || "{}"); } catch (e) {}
+      const box = document.getElementById("study-checklist");
+      box.innerHTML = CHECKLIST.map((item, idx) => {
+        const checked = saved[idx] ? "checked" : "";
+        const style = saved[idx] ? "text-decoration:line-through; color:var(--muted);" : "";
+        return `<label class="check-row">
+          <input type="checkbox" ${checked} onchange="toggleCheck(${idx}, this.checked)" />
+          <span style="${style}">${escapeHtml(item)}</span>
+        </label>`;
+      }).join("");
+    }
+
+    function toggleCheck(idx, val) {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem("bds_checklist") || "{}"); } catch (e) {}
+      saved[idx] = val;
+      try { localStorage.setItem("bds_checklist", JSON.stringify(saved)); } catch (e) {}
+      renderChecklist();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("tab-flows").classList.contains("hidden")) return;
+      if (e.key === "ArrowRight") stepMove(1);
+      if (e.key === "ArrowLeft") stepMove(-1);
+    });
+
+    (function init() {
+      try {
+        const savedTheme = localStorage.getItem("bds_theme");
+        if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+      } catch (e) {}
+      renderSidebar();
+      renderFlowStage();
+      renderFolders();
+      renderChecklist();
+    })();
+  </script>
+</body>
+</html>

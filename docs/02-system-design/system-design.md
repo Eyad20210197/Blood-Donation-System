@@ -107,10 +107,6 @@ storage/
   app/
     private/
       certificates/
-
-tests/
-  Feature/
-  Unit/
 ```
 
 ## 4. Services

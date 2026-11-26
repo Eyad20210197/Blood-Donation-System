@@ -50,7 +50,7 @@ Follow these 7 quick checks in your browser to demonstrate every requirement end
 
 ### Check 1 — Public Center Directory (`FR-01`)
 1. Visit http://127.0.0.1:8000 while logged out.
-2. Verify registered Blood Bank Centers are listed with Name, City, Government/Private badge, Address, and Contact Number, and test the **Search Centers by City** filter.
+2. Verify registered Blood Bank Centers are listed with Name, City, Government/Private badge, Address, and Contact Number, and try the **Search Centers by City** filter.
 
 ### Check 2 — Admin Portal (`FR-03`, `FR-04`, `FR-05`, `FR-06`)
 1. Log in at `/login` with `admin@blooddonation.local` / `AdminPassword123!`.
